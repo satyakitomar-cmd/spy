@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Spy Party 🕵️</title>
+  <style>
+    /* ── Design Tokens ─────────────────────────────────────────── */
+    :root {
+      --primary:       #2563eb;
+      --primary-dark:  #1d4ed8;
+      --primary-light: #eff6ff;
+      --danger:        #dc2626;
+      --danger-light:  #fef2f2;
+      --success:       #16a34a;
+      --success-light: #f0fdf4;
+      --warning:       #d97706;
+      --warning-light: #fffbeb;
+      --bg:            #f8fafc;
+      --surface:       #ffffff;
+      --border:        #e2e8f0;
+      --text:          #1e293b;
+      --text-muted:    #64748b;
+      --radius:        12px;
+      --shadow:        0 2px 16px rgba(0,0,0,0.07);
+    }
+
+    /* ── Reset & Base ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── Screen Management ──────────────────────────────────────── */
+    .screen {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      padding: 20px 16px 32px;
+      flex-direction: column;
+    }
+    .screen.active { display: flex; }
+
+    /* ── Typography ─────────────────────────────────────────────── */
+    h1 { font-size: 2rem;   font-weight: 800; }
+    h2 { font-size: 1.5rem; font-weight: 700; }
+    h3 { font-size: 1.1rem; font-weight: 600; }
+
+    /* ── Buttons ────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 14px 20px; border: none; border-radius: var(--radius);
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+      transition: background 0.12s, transform 0.1s, opacity 0.12s;
+      min-height: 52px; width: 100%; text-align: center; text-decoration: none;
+      -webkit-user-select: none; user-select: none;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary   { background: var(--primary);  color: #fff; }
+    .btn-primary:hover:not(:disabled)  { background: var(--primary-dark); }
+    .btn-danger    { background: var(--danger);   color: #fff; }
+    .btn-danger:hover:not(:disabled)   { background: #b91c1c; }
+    .btn-success   { background: var(--success);  color: #fff; }
+    .btn-secondary { background: var(--border);   color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-outline   { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+    .btn-lg  { font-size: 1.15rem; padding: 18px 24px; min-height: 60px; }
+    .btn-sm  { font-size: 0.875rem; padding: 9px 14px; min-height: 38px; width: auto; }
+
+    /* ── Cards ──────────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    /* ── Form Controls ──────────────────────────────────────────── */
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    input[type="text"], select {
+      width: 100%; padding: 12px 14px;
+      border: 2px solid var(--border); border-radius: 10px;
+      font-size: 1rem; background: var(--surface); color: var(--text);
+      transition: border-color 0.15s; outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--primary); }
+    input[type="range"] { width: 100%; height: 6px; border-radius: 3px; accent-color: var(--primary); cursor: pointer; }
+
+    /* ── App Header ─────────────────────────────────────────────── */
+    .app-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .app-logo   { font-size: 1.3rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+
+    /* ── Divider ────────────────────────────────────────────────── */
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+    /* ── Utility ────────────────────────────────────────────────── */
+    .mt-1 { margin-top:  4px; } .mt-2 { margin-top:  8px; } .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; } .mt-8 { margin-top: 32px; }
+    .flex         { display: flex; }
+    .flex-col     { flex-direction: column; }
+    .items-center { align-items: center; }
+    .gap-2 { gap:  8px; } .gap-3 { gap: 12px; }
+    .justify-between { justify-content: space-between; }
+    .text-center  { text-align: center; }
+    .text-muted   { color: var(--text-muted); }
+    .text-sm      { font-size: 0.875rem; }
+    .text-xs      { font-size: 0.75rem; }
+    .font-bold    { font-weight: 700; }
+    .flex-1       { flex: 1; }
+    .spacer       { flex: 1; }
+    .w-full       { width: 100%; }
+
+    /* ── Setup Screen ───────────────────────────────────────────── */
+    .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .setting-value { font-weight: 700; font-size: 1.1rem; color: var(--primary); min-width: 56px; text-align: right; }
+    .player-item { display: flex; align-items: center; gap: 8px; }
+    .player-item input { flex: 1; }
+    .pack-option {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border: 2px solid var(--border);
+      border-radius: 10px; cursor: pointer; transition: all 0.15s;
+      background: var(--surface);
+    }
+    .pack-option:has(input:checked) { border-color: var(--primary); background: var(--primary-light); }
+    .pack-option input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .pack-label-title { font-weight: 600; font-size: 0.95rem; }
+    .pack-label-sub   { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* ── Card Reveal Screen ─────────────────────────────────────── */
+    .progress-dots { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: background 0.2s; }
+    .dot.done    { background: var(--success); }
+    .dot.current { background: var(--primary); }
+
+    .reveal-card {
+      border-radius: 18px; padding: 36px 28px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      min-height: 280px; box-shadow: var(--shadow);
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .reveal-card.spy-card {
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      border-color: #334155; color: white;
+      animation: spyGlow 2.5s ease-in-out infinite;
+    }
+    @keyframes spyGlow {
+      0%,100% { box-shadow: 0 0 20px rgba(220,38,38,0.25); }
+      50%      { box-shadow: 0 0 45px rgba(220,38,38,0.55); }
+    }
+    .card-big-icon    { font-size: 4rem; margin-bottom: 14px; line-height: 1; }
+    .location-display { font-size: 1.9rem; font-weight: 800; color: var(--primary); line-height: 1.1; }
+    .spy-title-text   { font-size: 2rem; font-weight: 800; color: #f87171; letter-spacing: 0.5px; }
+    .spy-sub-text     { font-size: 0.95rem; color: #94a3b8; margin-top: 10px; line-height: 1.5; }
+
+    .hidden-cover {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      min-height: 260px; border-radius: 18px;
+      background: var(--bg); border: 2px dashed var(--border);
+    }
+    .hidden-cover-icon { font-size: 4.5rem; }
+
+    /* ── Timer Screen ───────────────────────────────────────────── */
+    .timer-ring-wrap {
+      position: relative; display: flex;
+      align-items: center; justify-content: center;
+      width: 200px; height: 200px; margin: 0 auto;
+    }
+    .timer-ring-wrap svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+    .timer-text-center {
+      position: relative; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 1;
+    }
+    .timer-display {
+      font-size: 3.6rem; font-weight: 800;
+      font-variant-numeric: tabular-nums; letter-spacing: -2px; line-height: 1;
+      transition: color 0.4s;
+    }
+    .timer-display.warning { color: var(--warning); }
+    .timer-display.danger  { color: var(--danger); animation: pulse 0.9s ease infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+    .player-chip {
+      display: inline-block;
+      padding: 5px 12px; border-radius: 100px;
+      background: var(--border); font-size: 0.85rem; font-weight: 500;
+    }
+
+    /* ── Accusation Screen ──────────────────────────────────────── */
+    .player-btn {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px; border: 2px solid var(--border);
+      border-radius: var(--radius); background: var(--surface);
+      cursor: pointer; font-size: 1rem; font-weight: 500;
+      transition: all 0.15s; text-align: left; width: 100%;
+    }
+    .player-btn:hover  { border-color: var(--primary); background: var(--primary-light); }
+    .player-btn.selected { border-color: var(--primary); background: var(--primary-light); }
+    .player-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem; flex-shrink: 0;
+    }
+    .player-avatar.sm { width: 34px; height: 34px; font-size: 0.875rem; }
+
+
+    /* ── Outcome Screen ─────────────────────────────────────────── */
+    .outcome-hero { text-align: center; }
+    .outcome-hero-emoji { font-size: 4rem; line-height: 1; }
+    .result-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 16px; border-radius: 100px;
+      font-weight: 700; font-size: 1rem;
+    }
+    .badge-spy-win   { background: #fef3c7; color: #92400e; }
+    .badge-spy-lose  { background: var(--success-light); color: #166534; }
+
+    .location-reveal-card {
+      background: linear-gradient(135deg, var(--primary-light), #dbeafe);
+      border: 2px solid #93c5fd; border-radius: 16px;
+      padding: 20px; text-align: center;
+    }
+    .location-reveal-emoji { font-size: 2.8rem; line-height: 1; }
+    .location-reveal-name  { font-size: 1.6rem; font-weight: 800; color: var(--primary); margin-top: 6px; }
+
+    .points-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: var(--radius);
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .points-row.is-spy { background: var(--danger-light); border-color: #fecaca; }
+    .points-row.gained { background: var(--success-light); border-color: #bbf7d0; }
+    .delta { font-weight: 700; font-size: 1.05rem; }
+    .delta.pos { color: var(--success); }
+    .delta.neg { color: var(--danger); }
+    .delta.zero { color: var(--text-muted); }
+
+    /* ── Scoreboard Screen ──────────────────────────────────────── */
+    .scoreboard-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .scoreboard-row.top { background: #fefce8; border-color: #fde047; }
+    .medal { font-size: 1.6rem; width: 36px; text-align: center; flex-shrink: 0; }
+    .scoreboard-score { font-size: 1.3rem; font-weight: 800; color: var(--text); }
+    .scoreboard-score span { font-size: 0.85rem; font-weight: 400; color: var(--text-muted); }
+
+    /* ── Toast ──────────────────────────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text); color: #fff;
+      padding: 11px 22px; border-radius: 100px;
+      font-weight: 500; font-size: 0.9rem;
+      transition: transform 0.28s cubic-bezier(0.34,1.56,0.64,1);
+      z-index: 9999; white-space: nowrap; max-width: calc(100vw - 32px);
+      pointer-events: none;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Fade-in animation ──────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeUp 0.3s ease forwards; }
+
+    /* ── Action-button group ────────────────────────────────────── */
+    .action-group { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; }
+
+    /* ── Scrollable area ────────────────────────────────────────── */
+    .scroll-area { overflow-y: auto; }
+  </style>
+</head>
+<body>
+
+<!-- ───────────────────── Toast ─────────────────────────── -->
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 1 · SETUP
+═══════════════════════════════════════════════════════════ -->
+<section id="screen-setup" class="screen active" aria-labelledby="setup-h">
+
+  <div class="app-header">
+    <span class="app-logo">🕵️ Spy Party</span>
+    <button class="btn btn-sm btn-secondary" id="btn-scoreboard-from-setup"
+            aria-label="View scoreboard">📊 Scores</button>
+  </div>
+
+  <h2 id="setup-h">Game Setup</h2>
+  <p class="text-muted text-sm mt-1">Set up your spy party below.</p>
+
+  <div class="divider"></div>
+
+  <!-- Player count -->
+  <div>
+    <div class="setting-row">
+      <label style="margin:0;text-transform:none;letter-spacing:0;font-size:1rem;font-weight:600;color:var(--text)">
+        Number of Players
+      </label>
+      <span class="setting-value" id="player-count-label">5</span>
+    </div>
+    <input type="range" id="player-count-slider" min="4" max="12" value="5" class="mt-2"
+           aria-label="Number of players" aria-valuemin="4" aria-valuemax="12" aria-valuenow="5" />
+  </div>
+
+  <!-- Player names -->
+  <div class="mt-4">
+    <label>Player Names <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+    <div id="player-names-list" class="flex flex-col gap-2"></div>
+  </div>
+
+  <!-- Timer -->
+  <div class="mt-6">
+    <div class="setting-row">
+      <label style="margin:0;text-transform:none;letter-spacing:0;font-size:1rem;font-weight:600;color:var(--text)">
+        Discussion Timer
+      </label>
+      <span class="setting-value" id="timer-label">8 min</span>
+    </div>
+    <input type="range" id="timer-slider" min="1" max="15" value="8" class="mt-2"
+           aria-label="Discussion timer in minutes" aria-valuemin="1" aria-valuemax="15" aria-valuenow="8" />
+  </div>
+
+  <!-- Location Packs -->
+  <div class="mt-6">
+    <label>Location Packs</label>
+    <div id="pack-list" class="flex flex-col gap-2"></div>
+  </div>
+
+  <p class="text-sm text-muted mt-3" id="loc-count-info"></p>
+
+  <div class="spacer mt-4"></div>
+
+  <div class="action-group mt-6">
+    <button class="btn btn-primary btn-lg" id="btn-start" aria-label="Start game">
+      🎮 Start Game
+    </button>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 2 · CARD REVEAL
+═══════════════════════════════════════════════════════════ -->
+<section id="screen-reveal" class="screen" aria-labelledby="reveal-h">
+
+  <div class="app-header">
+    <span class="app-logo">🕵️ Spy Party</span>
+    <span class="text-sm text-muted" id="reveal-counter" aria-label="Progress"></span>
+  </div>
+
+  <div class="text-center">
+    <p class="text-sm text-muted">Pass the device to</p>
+    <h2 id="reveal-player-name" aria-live="polite">Player 1</h2>
+  </div>
+
+  <div class="progress-dots mt-3" id="reveal-dots" aria-label="Player progress" role="list"></div>
+
+  <!-- Cover shown before reveal -->
+  <div id="reveal-cover" class="hidden-cover mt-5 animate-in">
+    <div class="hidden-card-icon">🙈</div>
+    <h3 class="mt-4">Don't peek!</h3>
+    <p class="text-muted text-sm mt-2">Tap <strong>Reveal My Card</strong> when only you can see the screen.</p>
+  </div>
+
+  <!-- Card shown after tap -->
+  <div id="reveal-card-wrap" style="display:none" class="mt-5">
+    <div id="reveal-card" class="reveal-card animate-in"></div>
+  </div>
+
+  <div class="spacer mt-4"></div>
+
+  <div class="action-group">
+    <button class="btn btn-primary btn-lg" id="reveal-action-btn"
+            aria-label="Reveal my card">👁️ Reveal My Card</button>
+    <p class="text-sm text-muted text-center" id="reveal-hint"></p>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 3 · TIMER / DISCUSSION
+═══════════════════════════════════════════════════════════ -->
+<section id="screen-timer" class="screen" aria-labelledby="timer-h">
+
+  <div class="app-header">
+    <span class="app-logo">🕵️ Spy Party</span>
+    <button class="btn btn-sm btn-secondary" id="btn-pause" aria-label="Pause timer">⏸ Pause</button>
+  </div>
+
+  <div class="text-center">
+    <p class="text-muted text-sm" id="timer-round-label">Round 1</p>
+    <h2 id="timer-h" class="mt-1">Find the Spy!</h2>
+  </div>
+
+  <!-- SVG ring + countdown -->
+  <div class="timer-ring-wrap mt-4" role="timer" aria-label="Time remaining" aria-live="off">
+    <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="88" fill="none" stroke="var(--border)" stroke-width="10"/>
+      <circle id="timer-ring-arc" cx="100" cy="100" r="88" fill="none"
+              stroke="var(--primary)" stroke-width="10"
+              stroke-dasharray="553" stroke-dashoffset="0"
+              stroke-linecap="round"/>
+    </svg>
+    <div class="timer-text-center">
+      <div class="timer-display" id="timer-display" aria-live="polite">8:00</div>
+      <p class="text-xs text-muted mt-1">remaining</p>
+    </div>
+  </div>
+
+  <div class="card mt-4 text-sm text-muted" style="line-height:1.6">
+    Ask questions, spot inconsistencies, and find the spy before time runs out.
+    The spy wins if they stay hidden until time is up.
+  </div>
+
+  <!-- Players reminder -->
+  <div class="mt-4">
+    <label>Players this round</label>
+    <div id="timer-player-chips" class="flex" style="flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="action-group mt-6">
+    <button class="btn btn-danger" id="btn-accuse" aria-label="Accuse the spy now">
+      🚨 Accuse the Spy
+    </button>
+    <button class="btn btn-secondary btn-sm" id="btn-end-disc" aria-label="End discussion, spy wins">
+      ⏰ End Discussion (Spy Wins)
+    </button>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 4 · ACCUSATION
+═══════════════════════════════════════════════════════════ -->
+<section id="screen-accuse" class="screen" aria-labelledby="accuse-h">
+
+  <div class="app-header">
+    <span class="app-logo">🕵️ Spy Party</span>
+  </div>
+
+  <h2 id="accuse-h">Who is the Spy?</h2>
+  <p class="text-muted text-sm mt-1">Everyone agrees — select the player you all think is the spy.</p>
+
+  <div id="accuse-list" class="flex flex-col gap-2 mt-4 scroll-area" style="flex:1"></div>
+
+  <div class="action-group mt-6">
+    <button class="btn btn-danger" id="btn-confirm-accuse" disabled
+            aria-label="Confirm group vote">✅ That's the Spy!</button>
+    <button class="btn btn-secondary" id="btn-cancel-accuse"
+            aria-label="Cancel and return to discussion">← Back to Discussion</button>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 6 · OUTCOME
+═══════════════════════════════════════════════════════════ -->
+<section id="screen-outcome" class="screen" aria-labelledby="outcome-h">
+
+  <div class="app-header">
+    <span class="app-logo">🕵️ Spy Party</span>
+  </div>
+
+  <div class="outcome-hero text-center animate-in">
+    <div class="outcome-hero-emoji" id="outcome-emoji" aria-hidden="true">🏆</div>
+    <h2 id="outcome-h" class="mt-2">Round Over</h2>
+    <div class="mt-3" id="outcome-badge"></div>
+  </div>
+
+  <!-- Location reveal -->
+  <div class="location-reveal-card mt-5 animate-in">
+    <p class="text-xs text-muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700">Secret Location</p>
+    <div class="location-reveal-emoji mt-2" id="outcome-loc-emoji" aria-hidden="true"></div>
+    <div class="location-reveal-name" id="outcome-loc-name"></div>
+    <p class="text-sm text-muted mt-2" id="outcome-spy-label"></p>
+  </div>
+
+  <!-- Points this round -->
+  <div class="mt-5">
+    <h3>Points This Round</h3>
+    <div id="outcome-points" class="flex flex-col gap-2 mt-3"></div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="action-group mt-6">
+    <button class="btn btn-primary btn-lg" id="btn-new-round-outcome"
+            aria-label="New round with same players">🔄 New Round</button>
+    <button class="btn btn-secondary" id="btn-scoreboard-from-outcome"
+            aria-label="View full scoreboard">📊 View Scoreboard</button>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCREEN 7 · SCOREBOARD
+═══════════════════════════════════════════════════════════ -->
+<section id="screen-scoreboard" class="screen" aria-labelledby="sb-h">
+
+  <div class="app-header">
+    <span class="app-logo">🕵️ Spy Party</span>
+    <span class="text-sm text-muted" id="sb-round-label"></span>
+  </div>
+
+  <h2 id="sb-h">Scoreboard</h2>
+
+  <div id="scoreboard-list" class="flex flex-col gap-2 mt-4 scroll-area" style="flex:1"></div>
+
+  <div class="action-group mt-6">
+    <button class="btn btn-primary" id="btn-new-round-sb"
+            aria-label="New round with same players">🔄 New Round (Same Players)</button>
+    <button class="btn btn-secondary" id="btn-new-game-sb"
+            aria-label="Start new game, change players">🏠 New Game (Change Players)</button>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     JAVASCRIPT — DATA + STATE + LOGIC
+═══════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════════════════
+   LOCATION DATA
+   100+ locations in 3 packs. Each location has:
+     name  : string
+     emoji : string  (displayed on card & outcome)
+     roles : string[]  (assigned to non-spy players; shuffled)
+   ════════════════════════════════════════════════════════════ */
+const LOCATION_PACKS = {
+
+  'Everyday Life': [
+    { name:'Airport',        emoji:'✈️',  roles:['Pilot','Co-Pilot','Flight Attendant','Passenger','Security Guard','Customs Officer','Baggage Handler'] },
+    { name:'Hospital',       emoji:'🏥',  roles:['Doctor','Nurse','Patient','Surgeon','Receptionist','Paramedic','Visitor'] },
+    { name:'School',         emoji:'🏫',  roles:['Teacher','Student','Principal','Janitor','Librarian','Coach','Lunch Lady'] },
+    { name:'Supermarket',    emoji:'🛒',  roles:['Cashier','Manager','Stock Clerk','Customer','Security Guard','Butcher','Cleaner'] },
+    { name:'Restaurant',     emoji:'🍽️', roles:['Chef','Waiter','Host','Dishwasher','Manager','Customer','Food Critic'] },
+    { name:'Hotel',          emoji:'🏨',  roles:['Receptionist','Bellhop','Housekeeper','Manager','Guest','Concierge','Chef'] },
+    { name:'Library',        emoji:'📚',  roles:['Librarian','Student','Researcher','Janitor','Volunteer','Archivist','Visitor'] },
+    { name:'Bank',           emoji:'🏦',  roles:['Bank Teller','Manager','Security Guard','Customer','Loan Officer','Accountant','Janitor'] },
+    { name:'Police Station', emoji:'👮',  roles:['Detective','Officer','Chief','Criminal','Witness','Lawyer','Dispatcher'] },
+    { name:'Fire Station',   emoji:'🚒',  roles:['Firefighter','Captain','Mechanic','Dispatcher','Paramedic','Trainee','Cook'] },
+    { name:'Cinema',         emoji:'🎬',  roles:['Projectionist','Ticket Seller','Concession Worker','Moviegoer','Usher','Manager','Critic'] },
+    { name:'Theater',        emoji:'🎭',  roles:['Actor','Director','Stage Manager','Prop Master','Costume Designer','Audience Member','Lighting Tech'] },
+    { name:'Park',           emoji:'🌳',  roles:['Jogger','Dog Walker','Groundskeeper','Vendor','Child','Cyclist','Bench Sitter'] },
+    { name:'Zoo',            emoji:'🦁',  roles:['Zookeeper','Veterinarian','Visitor','Tour Guide','Photographer','Trainer','Food Vendor'] },
+    { name:'Gym',            emoji:'💪',  roles:['Personal Trainer','Member','Receptionist','Weightlifter','Yoga Instructor','New Member','Manager'] },
+    { name:'Barbershop',     emoji:'💈',  roles:['Barber','Customer','Apprentice','Owner','Waiting Customer','Regular','Shoeshine'] },
+    { name:'Coffee Shop',    emoji:'☕',  roles:['Barista','Manager','Customer','Regular','Student','Remote Worker','Delivery Driver'] },
+    { name:'Bar',            emoji:'🍺',  roles:['Bartender','Bouncer','Regular','Waiter','Band Member','Drunk Customer','Cook'] },
+    { name:'Pharmacy',       emoji:'💊',  roles:['Pharmacist','Technician','Customer','Manager','Delivery Person','Cashier','Intern'] },
+    { name:'Gas Station',    emoji:'⛽',  roles:['Attendant','Mechanic','Manager','Customer','Truck Driver','Cashier','Cleaner'] },
+    { name:'Train Station',  emoji:'🚆',  roles:['Conductor','Passenger','Station Master','Ticket Inspector','Vendor','Cleaner','Security'] },
+    { name:'Post Office',    emoji:'📬',  roles:['Postal Worker','Manager','Customer','Mail Carrier','Stamp Collector','Clerk','Package Handler'] },
+    { name:'Museum',         emoji:'🏛️', roles:['Curator','Security Guard','Tour Guide','Visitor','Restorer','Archaeologist','Docent'] },
+    { name:'University',     emoji:'🎓',  roles:['Professor','Student','Dean','Research Assistant','Librarian','Janitor','Financial Aid Officer'] },
+    { name:'Bakery',         emoji:'🥐',  roles:['Baker','Cashier','Delivery Driver','Customer','Decorator','Manager','Apprentice'] },
+    { name:'Pet Shop',       emoji:'🐾',  roles:['Owner','Vet Tech','Customer','Groomer','Cashier','Fish Expert','Breeder'] },
+    { name:'Laundromat',     emoji:'🧺',  roles:['Attendant','Regular','First-Timer','Repairman','Folder','Manager','Student'] },
+    { name:'Bowling Alley',  emoji:'🎳',  roles:['Player','Score Keeper','Shoe Clerk','Lane Mechanic','Snack Worker','League Member','Manager'] },
+    { name:'Swimming Pool',  emoji:'🏊',  roles:['Lifeguard','Swimmer','Diving Coach','Instructor','Child','Maintenance','Manager'] },
+    { name:'Dentist Office', emoji:'🦷',  roles:['Dentist','Hygienist','Patient','Receptionist','Assistant','X-Ray Tech','Manager'] },
+  ],
+
+  'Adventures & Outdoors': [
+    { name:'Beach',             emoji:'🏖️', roles:['Lifeguard','Surfer','Vendor','Tourist','Volleyball Player','Fisherman','Sunbather'] },
+    { name:'Mountain Top',      emoji:'⛰️', roles:['Hiker','Mountain Guide','Photographer','Climber','Helicopter Pilot','Ranger','Meteorologist'] },
+    { name:'Forest',            emoji:'🌲',  roles:['Ranger','Hiker','Hunter','Forester','Bird Watcher','Survivalist','Camper'] },
+    { name:'Desert',            emoji:'🏜️', roles:['Explorer','Bedouin','Geologist','Archaeologist','Tourist','Camel Driver','Nomad'] },
+    { name:'Jungle',            emoji:'🌿',  roles:['Explorer','Biologist','Indigenous Person','Photographer','Guide','Medic','Mercenary'] },
+    { name:'Farm',              emoji:'🚜',  roles:['Farmer','Farmhand','Veterinarian','Milkmaid','Tractor Driver','Harvester','Apprentice'] },
+    { name:'Ranch',             emoji:'🤠',  roles:['Cowboy','Ranch Owner','Rodeo Rider','Veterinarian','Cook','Wrangler','Horse Trainer'] },
+    { name:'Cruise Ship',       emoji:'🚢',  roles:['Captain','Passenger','Chef','Entertainment Director','Bartender','Deckhand','Housekeeper'] },
+    { name:'Submarine',         emoji:'🤿',  roles:['Captain','Navigator','Engineer','Sonar Operator','Cook','Medic','Torpedo Operator'] },
+    { name:'Pirate Ship',       emoji:'🏴‍☠️',roles:['Captain','First Mate','Navigator','Cannoneer','Lookout','Cook','Prisoner'] },
+    { name:'Fishing Boat',      emoji:'🎣',  roles:['Captain','Fisherman','Deckhand','Net Handler','Cook','Navigator','Engineer'] },
+    { name:'Hot Air Balloon',   emoji:'🎈',  roles:['Pilot','Passenger','Photographer','Tourist','Crew Member','Instructor','Weather Expert'] },
+    { name:'Ski Resort',        emoji:'⛷️', roles:['Ski Instructor','Skier','Lift Operator','Snow Patrol','Chalet Host','Snowboarder','Chef'] },
+    { name:'Camping Site',      emoji:'⛺',  roles:['Camper','Ranger','Scout Master','Hiker','Photographer','Survivalist','Campfire Cook'] },
+    { name:'Safari',            emoji:'🦒',  roles:['Safari Guide','Tourist','Photographer','Ranger','Tracker','Driver','Camp Cook'] },
+    { name:'Amusement Park',    emoji:'🎡',  roles:['Ride Operator','Visitor','Clown','Food Vendor','Game Attendant','Mascot','Security'] },
+    { name:'Water Park',        emoji:'💦',  roles:['Lifeguard','Visitor','Slide Operator','Food Vendor','Manager','Maintenance','Instructor'] },
+    { name:'Race Track',        emoji:'🏎️', roles:['Driver','Mechanic','Pit Crew','Commentator','Spectator','Race Official','Medic'] },
+    { name:'Sports Stadium',    emoji:'🏟️', roles:['Athlete','Coach','Referee','Fan','Commentator','Security Guard','Hot Dog Vendor'] },
+    { name:'Golf Course',       emoji:'⛳',  roles:['Golfer','Caddy','Club Pro','Groundskeeper','Cart Driver','Instructor','Score Keeper'] },
+    { name:'Ice Rink',          emoji:'⛸️', roles:['Figure Skater','Hockey Player','Instructor','Referee','Spectator','Ice Resurfacer','Snack Bar Worker'] },
+    { name:'Archery Range',     emoji:'🏹',  roles:['Archer','Instructor','Scorekeeper','Beginner','Tournament Official','Equipment Manager','Spectator'] },
+    { name:'Rock Climbing Wall',emoji:'🧗',  roles:['Climber','Belayer','Instructor','Beginner','Competition Judge','Equipment Manager','Spotter'] },
+    { name:'Vineyard',          emoji:'🍇',  roles:['Winemaker','Tour Guide','Sommelier','Grape Picker','Tasting Host','Owner','Visitor'] },
+    { name:'Lighthouse',        emoji:'🗼',  roles:['Keeper','Coast Guard','Historian','Tourist','Sailor','Maintenance','Photographer'] },
+    { name:'Cave',              emoji:'🦇',  roles:['Spelunker','Tour Guide','Geologist','Archaeologist','Bat Expert','Rescue Worker','Photographer'] },
+    { name:'Arctic Station',    emoji:'🧊',  roles:['Scientist','Explorer','Pilot','Cook','Dog Sled Driver','Meteorologist','Engineer'] },
+    { name:'Coral Reef',        emoji:'🪸',  roles:['Diver','Marine Biologist','Photographer','Tourist','Boat Captain','Coral Expert','Fisherman'] },
+    { name:'Desert Island',     emoji:'🏝️', roles:['Castaway','Rescuer','Explorer','Survivalist','Photographer','Botanist','Pilot'] },
+    { name:'Shooting Range',    emoji:'🎯',  roles:['Marksman','Instructor','Beginner','Police Trainee','Range Officer','Competition Shooter','Equipment Manager'] },
+  ],
+
+  'Special & Exotic': [
+    { name:'Space Station',    emoji:'🛸',  roles:['Astronaut','Commander','Engineer','Scientist','Mission Control','Medic','Geologist'] },
+    { name:'Military Base',    emoji:'🪖',  roles:['General','Soldier','Engineer','Medic','Intelligence Officer','Cook','Pilot'] },
+    { name:'Embassy',          emoji:'🏢',  roles:['Ambassador','Diplomat','Security Guard','Translator','Visa Officer','Analyst','Secretary'] },
+    { name:'Prison',           emoji:'⛓️', roles:['Warden','Guard','Inmate','Lawyer','New Prisoner','Doctor','Chaplain'] },
+    { name:'Castle',           emoji:'🏰',  roles:['King/Queen','Knight','Jester','Maid','Cook','Archer','Wizard'] },
+    { name:'Casino',           emoji:'🎰',  roles:['Dealer','High Roller','Pit Boss','Security','Bartender','Cocktail Waitress','Gambler'] },
+    { name:'Circus',           emoji:'🤡',  roles:['Ringmaster','Clown','Acrobat','Lion Tamer','Magician','Trapeze Artist','Ticket Seller'] },
+    { name:'Aquarium',         emoji:'🐠',  roles:['Marine Biologist','Tour Guide','Visitor','Diver','Maintenance','Child','Photographer'] },
+    { name:'Nightclub',        emoji:'🎵',  roles:['DJ','Bouncer','Bartender','Dancer','Clubber','VIP Guest','Manager'] },
+    { name:'TV Studio',        emoji:'📺',  roles:['Host','Producer','Camera Operator','Actor','Director','Makeup Artist','Audience Member'] },
+    { name:'Recording Studio', emoji:'🎙️', roles:['Singer','Producer','Sound Engineer','Backup Musician','Manager','Intern','Guest Artist'] },
+    { name:'Haunted House',    emoji:'👻',  roles:['Ghost','Visitor','Paranormal Investigator','Tour Guide','Historian','Horror Actor','Skeptic'] },
+    { name:'Wedding Venue',    emoji:'💒',  roles:['Bride','Groom','Officiant','Best Man','Photographer','Caterer','Guest'] },
+    { name:'Wild West Saloon', emoji:'🤠',  roles:['Bartender','Sheriff','Cowboy','Saloon Girl','Gambler','Outlaw','Musician'] },
+    { name:'Rocket Launch Pad',emoji:'🚀',  roles:['Mission Director','Engineer','Astronaut','Technician','Scientist','Journalist','Security'] },
+    { name:'Secret Lab',       emoji:'🔬',  roles:['Lead Scientist','Lab Assistant','Test Subject','Security Guard','Intern','Engineer','Observer'] },
+    { name:'Ancient Ruins',    emoji:'🗿',  roles:['Archaeologist','Explorer','Tour Guide','Treasure Hunter','Historian','Photographer','Student'] },
+    { name:'Pirate Cove',      emoji:'☠️',  roles:['Pirate Captain','First Mate','Treasure Hunter','Hostage','Traitor','Navigator','Cook'] },
+    { name:'Monastery',        emoji:'🧘',  roles:['Monk','Abbot','Pilgrim','Novice','Gardener','Cook','Scholar'] },
+    { name:'Retirement Home',  emoji:'👴',  roles:['Resident','Nurse','Doctor','Activity Coordinator','Visitor','Cook','Manager'] },
+    { name:'Nuclear Bunker',   emoji:'☢️',  roles:['Commander','Scientist','Soldier','Cook','Doctor','Communications Officer','Engineer'] },
+    { name:'Oil Rig',          emoji:'⚙️',  roles:['Driller','Engineer','Safety Inspector','Cook','Helicopter Pilot','Medic','Manager'] },
+    { name:'Power Plant',      emoji:'⚡',  roles:['Engineer','Technician','Safety Inspector','Security Guard','Manager','Electrician','Scientist'] },
+    { name:'Funeral Home',     emoji:'⚰️',  roles:['Funeral Director','Embalmer','Mourner','Priest','Florist','Limo Driver','Grief Counselor'] },
+    { name:'Newspaper Office', emoji:'📰',  roles:['Editor','Reporter','Photographer','Columnist','Intern','Printer','Delivery Person'] },
+    { name:'Radio Station',    emoji:'📻',  roles:['DJ','News Anchor','Engineer','Producer','Intern','Caller','Station Manager'] },
+    { name:'Construction Site',emoji:'🏗️', roles:['Foreman','Carpenter','Crane Operator','Safety Inspector','Architect','Welder','Electrician'] },
+    { name:'Spy HQ',           emoji:'🕵️', roles:['Spy Chief','Field Agent','Tech Expert','Analyst','Receptionist','Trainer','Archivist'] },
+    { name:'Underwater Base',  emoji:'🌊',  roles:['Commander','Scientist','Engineer','Diver','Cook','Medic','Security'] },
+    { name:'Viking Ship',      emoji:'🛡️',  roles:['Jarl','Warrior','Navigator','Shieldmaiden','Skald','Cook','Prisoner'] },
+    { name:'Samurai Dojo',     emoji:'🥷',  roles:['Sensei','Student','Samurai','Ronin','Merchant','Servant','Challenger'] },
+    { name:'Alien Planet',     emoji:'👽',  roles:['Alien Leader','Explorer','Scientist','Translator','Military Officer','Diplomat','Journalist'] },
+    { name:'Mine',             emoji:'⛏️', roles:['Miner','Foreman','Engineer','Safety Inspector','Cart Operator','Blaster','Geologist'] },
+    { name:'Orphanage',        emoji:'🏠',  roles:['Director','Caretaker','Child','Volunteer','Social Worker','Cook','Doctor'] },
+    { name:'Maternity Ward',   emoji:'👶',  roles:['OB/GYN','Midwife','New Mother','Father','Nurse','Pediatrician','Visitor'] },
+    { name:'Yacht',            emoji:'⛵',  roles:['Captain','Owner','Guest','Crew Member','Chef','Navigator','Diver'] },
+    { name:'Observatory',      emoji:'🔭',  roles:['Astronomer','Scientist','Tour Guide','Visitor','Telescope Operator','Student','Photographer'] },
+    { name:'Hunting Cabin',    emoji:'🪵',  roles:['Hunter','Guide','Cook','Tracker','Taxidermist','Ranger','Trespasser'] },
+    { name:'Boxing Ring',      emoji:'🥊',  roles:['Boxer','Coach','Referee','Cut Man','Trainer','Promoter','Fan'] },
+    { name:'Swamp',            emoji:'🐊',  roles:['Alligator Hunter','Biologist','Fisherman','Tour Guide','Photographer','Hermit','Explorer'] },
+    { name:'Treehouse',        emoji:'🌳',  roles:['Child Builder','Lookout','Secret Keeper','Visitor','Neighbor','Parent','Adventurer'] },
+  ],
+};
+
+/* Flattened list with pack tag — built once at startup */
+const ALL_LOCATIONS = Object.entries(LOCATION_PACKS)
+  .flatMap(([pack, locs]) => locs.map(loc => ({ ...loc, pack })));
+
+/* ════════════════════════════════════════════════════════════
+   STATE MODULE
+   Single IIFE containing all mutable state and game logic.
+   The returned object is the public API used by HTML event handlers.
+   ════════════════════════════════════════════════════════════ */
+const State = (() => {
+
+  /* ── Internal state object ──────────────────────────────────── */
+  let s = {
+    phase:           'setup',    // setup | reveal | timer | accuse | outcome | scoreboard
+    players:         [],         // [{ name:string, score:number }]
+    spyIndex:        -1,         // index into players[]
+    location:        null,       // location object from LOCATION_PACKS
+    roles:           [],         // role string per player ('' for spy)
+    revealIndex:     0,          // current player revealing their card
+    cardVisible:     false,      // whether card is currently showing
+    timerDuration:   8 * 60,     // seconds (saved to localStorage)
+    timerRemaining:  8 * 60,     // countdown
+    timerRunning:    false,
+    timerInterval:   null,
+    accusedIndex:    -1,
+    selectedPacks:   Object.keys(LOCATION_PACKS), // all packs on by default
+    roundNumber:     0,
+    playerCount:     5,
+    customNames:     [],         // player name inputs on setup screen
+  };
+
+  /* ── localStorage helpers ────────────────────────────────────── */
+  /**
+   * Persists non-sensitive settings so they survive page refresh.
+   * Scores are also persisted so players can close and reopen.
+   */
+  function persist() {
+    try {
+      localStorage.setItem('spyParty_settings', JSON.stringify({
+        playerCount:   s.playerCount,
+        timerDuration: s.timerDuration,
+        selectedPacks: s.selectedPacks,
+        customNames:   s.customNames,
+      }));
+      if (s.players.length > 0) {
+        localStorage.setItem('spyParty_scores', JSON.stringify({
+          players:     s.players,
+          roundNumber: s.roundNumber,
+        }));
+      }
+    } catch (_) {}
+  }
+
+  /**
+   * Loads saved settings and scores from localStorage on startup.
+   */
+  function hydrate() {
+    try {
+      const cfg = JSON.parse(localStorage.getItem('spyParty_settings') || '{}');
+      if (cfg.playerCount)   s.playerCount   = cfg.playerCount;
+      if (cfg.timerDuration) s.timerDuration  = cfg.timerDuration;
+      if (cfg.selectedPacks && cfg.selectedPacks.length > 0) s.selectedPacks = cfg.selectedPacks;
+      if (cfg.customNames)   s.customNames    = cfg.customNames;
+
+      const sc = JSON.parse(localStorage.getItem('spyParty_scores') || '{}');
+      if (sc.players && sc.players.length > 0) {
+        s.players     = sc.players;
+        s.roundNumber = sc.roundNumber || 0;
+        s.playerCount = sc.players.length;
+        s.customNames = sc.players.map(p => p.name);
+      }
+    } catch (_) {}
+  }
+
+  /* ── Utility helpers ─────────────────────────────────────────── */
+  /** Escape HTML to prevent XSS in innerHTML */
+  function esc(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /** Get uppercase first letter for avatar */
+  function initial(name) { return (name || '?')[0].toUpperCase(); }
+
+  /** Fisher–Yates shuffle (mutates and returns array) */
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  /** Transition to a named screen, scroll to top */
+  function goTo(id) {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  /** Show a brief toast notification */
+  function toast(msg, ms = 3200) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._tid);
+    el._tid = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  /** Return locations filtered to selected packs */
+  function availableLocations() {
+    return ALL_LOCATIONS.filter(l => s.selectedPacks.includes(l.pack));
+  }
+
+  /* ── Setup screen ─────────────────────────────────────────────── */
+  /**
+   * Renders the setup screen based on current state.
+   * Called on init and when returning to setup.
+   */
+  function renderSetup() {
+    // Sliders
+    const pcs = document.getElementById('player-count-slider');
+    pcs.value = s.playerCount;
+    pcs.setAttribute('aria-valuenow', s.playerCount);
+    document.getElementById('player-count-label').textContent = s.playerCount;
+
+    const ts = document.getElementById('timer-slider');
+    const mins = Math.round(s.timerDuration / 60);
+    ts.value = mins;
+    ts.setAttribute('aria-valuenow', mins);
+    document.getElementById('timer-label').textContent = mins + ' min';
+
+    // Pack checkboxes
+    const packEl = document.getElementById('pack-list');
+    packEl.innerHTML = '';
+    Object.entries(LOCATION_PACKS).forEach(([pack, locs]) => {
+      const checked = s.selectedPacks.includes(pack) ? 'checked' : '';
+      packEl.innerHTML += `
+        <label class="pack-option">
+          <input type="checkbox" ${checked} aria-label="Include ${esc(pack)} pack"
+                 onchange="State.togglePack('${esc(pack)}', this.checked)">
+          <div>
+            <div class="pack-label-title">${esc(pack)}</div>
+            <div class="pack-label-sub">${locs.length} locations</div>
+          </div>
+        </label>`;
+    });
+
+    renderPlayerNameInputs();
+    updateLocationCountLabel();
+  }
+
+  function renderPlayerNameInputs() {
+    // Pad/trim customNames to match playerCount
+    while (s.customNames.length < s.playerCount) s.customNames.push('');
+    s.customNames = s.customNames.slice(0, s.playerCount);
+
+    const list = document.getElementById('player-names-list');
+    list.innerHTML = '';
+    for (let i = 0; i < s.playerCount; i++) {
+      list.innerHTML += `
+        <div class="player-item">
+          <input type="text" placeholder="Player ${i + 1}" maxlength="20"
+                 value="${esc(s.customNames[i])}"
+                 aria-label="Name for player ${i + 1}"
+                 oninput="State.setName(${i}, this.value)">
+        </div>`;
+    }
+  }
+
+  function updateLocationCountLabel() {
+    const n = availableLocations().length;
+    document.getElementById('loc-count-info').textContent =
+      `${n} location${n !== 1 ? 's' : ''} available`;
+  }
+
+  /* ── Setup event handlers ─────────────────────────────────────── */
+  function onPlayerCountChange(val) {
+    s.playerCount = parseInt(val, 10);
+    document.getElementById('player-count-label').textContent = val;
+    document.getElementById('player-count-slider').setAttribute('aria-valuenow', val);
+    renderPlayerNameInputs();
+    updateLocationCountLabel();
+    persist();
+  }
+
+  function onTimerChange(val) {
+    s.timerDuration = parseInt(val, 10) * 60;
+    document.getElementById('timer-label').textContent = val + ' min';
+    document.getElementById('timer-slider').setAttribute('aria-valuenow', val);
+    persist();
+  }
+
+  function togglePack(pack, enabled) {
+    if (enabled) { if (!s.selectedPacks.includes(pack)) s.selectedPacks.push(pack); }
+    else         { s.selectedPacks = s.selectedPacks.filter(p => p !== pack); }
+    updateLocationCountLabel();
+    persist();
+  }
+
+  function setName(index, val) {
+    s.customNames[index] = val.trim();
+    persist();
+  }
+
+  /* ── Game start ─────────────────────────────────────────────── */
+  /**
+   * Validates setup, builds player list (preserving scores for
+   * same player names), assigns roles, and starts the reveal phase.
+   */
+  function startGame() {
+    if (availableLocations().length === 0) {
+      toast('Select at least one location pack!'); return;
+    }
+
+    // Build name list
+    const names = [];
+    for (let i = 0; i < s.playerCount; i++) {
+      names.push((s.customNames[i] || '').trim() || `Player ${i + 1}`);
+    }
+
+    // Preserve scores if same player set; otherwise reset
+    const sameSet = s.players.length === s.playerCount &&
+                    s.players.every((p, i) => p.name === names[i]);
+    if (!sameSet) {
+      s.players = names.map(name => ({ name, score: 0 }));
+    } else {
+      // Update names in case of minor edits
+      names.forEach((n, i) => { s.players[i].name = n; });
+    }
+
+    s.roundNumber++;
+    assignRoles();
+    s.revealIndex = 0;
+    s.cardVisible = false;
+    s.accusedIndex = -1;
+    s.phase = 'reveal';
+
+    persist();
+    goTo('screen-reveal');
+    renderReveal();
+  }
+
+  /* ── Role assignment ────────────────────────────────────────── */
+  /**
+   * Picks a random location from active packs, picks a random spy,
+   * and distributes roles round-robin (shuffled) to non-spy players.
+   */
+  function assignRoles() {
+    const pool = availableLocations();
+    s.location = pool[Math.floor(Math.random() * pool.length)];
+    s.spyIndex = Math.floor(Math.random() * s.playerCount);
+
+    const rolePool = shuffle([...s.location.roles]);
+    s.roles = [];
+    let ri = 0;
+    for (let i = 0; i < s.playerCount; i++) {
+      s.roles.push(i === s.spyIndex ? '' : rolePool[ri++ % rolePool.length]);
+    }
+  }
+
+  /* ── Reveal screen ──────────────────────────────────────────── */
+  /** Renders the "pass device" state for the current player index */
+  function renderReveal() {
+    const player = s.players[s.revealIndex];
+    document.getElementById('reveal-player-name').textContent = player.name;
+    document.getElementById('reveal-counter').textContent =
+      `${s.revealIndex + 1} / ${s.playerCount}`;
+
+    // Progress dots
+    document.getElementById('reveal-dots').innerHTML =
+      s.players.map((p, i) => {
+        const cls = i < s.revealIndex ? 'dot done' : i === s.revealIndex ? 'dot current' : 'dot';
+        return `<div class="${cls}" role="listitem" title="${esc(p.name)}" aria-label="${esc(p.name)}: ${i < s.revealIndex ? 'done' : i === s.revealIndex ? 'current' : 'waiting'}"></div>`;
+      }).join('');
+
+    // Show cover, hide card
+    document.getElementById('reveal-cover').style.display = '';
+    document.getElementById('reveal-card-wrap').style.display = 'none';
+    s.cardVisible = false;
+
+    const btn = document.getElementById('reveal-action-btn');
+    btn.textContent = '👁️ Reveal My Card';
+    btn.className   = 'btn btn-primary btn-lg';
+    btn.setAttribute('aria-label', 'Reveal my card');
+
+    document.getElementById('reveal-hint').textContent =
+      `Tap when only ${player.name} can see the screen.`;
+  }
+
+  /**
+   * Toggle between showing and hiding the card.
+   * When hidden again, advance to next player (or start timer).
+   */
+  function handleReveal() {
+    if (!s.cardVisible) {
+      // Show card
+      showCard();
+      const btn = document.getElementById('reveal-action-btn');
+      btn.innerHTML = '🙈 Hide &amp; Pass';
+      btn.className = 'btn btn-secondary btn-lg';
+      btn.setAttribute('aria-label', 'Hide card and pass to next player');
+      document.getElementById('reveal-hint').textContent =
+        'Memorise your card, then hide it before passing!';
+      s.cardVisible = true;
+    } else {
+      // Hide and advance
+      if (s.revealIndex + 1 < s.playerCount) {
+        s.revealIndex++;
+        renderReveal();
+      } else {
+        startDiscussion();
+      }
+    }
+  }
+
+  /** Injects card content for current player */
+  function showCard() {
+    const isSpy = s.revealIndex === s.spyIndex;
+    const cardEl = document.getElementById('reveal-card');
+
+    document.getElementById('reveal-cover').style.display = 'none';
+    document.getElementById('reveal-card-wrap').style.display = '';
+
+    if (isSpy) {
+      cardEl.className = 'reveal-card spy-card animate-in';
+      cardEl.innerHTML = `
+        <div class="card-big-icon">🕵️</div>
+        <div class="spy-title-text">YOU ARE THE SPY</div>
+        <div class="spy-sub-text">No location for you.<br>Listen carefully — blend in!</div>`;
+    } else {
+      cardEl.className = 'reveal-card animate-in';
+      cardEl.innerHTML = `
+        <div class="card-big-icon">${s.location.emoji}</div>
+        <div class="location-display">${esc(s.location.name)}</div>
+        <p class="text-xs text-muted mt-4">Don't reveal this to others!</p>`;
+    }
+  }
+
+  /* ── Timer screen ───────────────────────────────────────────── */
+  /**
+   * Transitions to the discussion/timer phase.
+   * Starts the countdown interval.
+   */
+  function startDiscussion() {
+    s.timerRemaining = s.timerDuration;
+    s.timerRunning   = true;
+    s.phase          = 'timer';
+
+    goTo('screen-timer');
+    document.getElementById('timer-round-label').textContent = `Round ${s.roundNumber}`;
+
+    // Player chips
+    document.getElementById('timer-player-chips').innerHTML =
+      s.players.map(p =>
+        `<span class="player-chip">${esc(p.name)}</span>`
+      ).join('');
+
+    document.getElementById('btn-pause').textContent = '⏸ Pause';
+    tickTimer();
+    s.timerInterval = setInterval(tickTimer, 1000);
+  }
+
+  /** Called every second; updates display and ring */
+  function tickTimer() {
+    if (!s.timerRunning) return;
+    updateTimerDisplay();
+    if (s.timerRemaining > 0) {
+      s.timerRemaining--;
+    } else {
+      clearInterval(s.timerInterval);
+      s.timerRunning = false;
+      toast("⏰ Time's up! The spy survived!");
+      setTimeout(() => endRound({ spyCaught: false }), 1600);
+    }
+  }
+
+  function updateTimerDisplay() {
+    const m = Math.floor(s.timerRemaining / 60);
+    const sec = s.timerRemaining % 60;
+    const txt = `${m}:${String(sec).padStart(2,'0')}`;
+
+    const disp = document.getElementById('timer-display');
+    disp.textContent = txt;
+    disp.setAttribute('aria-label', `${m} minutes ${sec} seconds remaining`);
+
+    const ratio = s.timerDuration > 0 ? s.timerRemaining / s.timerDuration : 0;
+    disp.className = 'timer-display';
+    if      (ratio < 0.10) disp.classList.add('danger');
+    else if (ratio < 0.25) disp.classList.add('warning');
+
+    // SVG arc — circumference ≈ 2π×88 ≈ 553
+    const circ  = 553;
+    const arc   = document.getElementById('timer-ring-arc');
+    if (arc) {
+      const offset = circ * (1 - ratio);
+      arc.setAttribute('stroke-dashoffset', offset.toFixed(1));
+      arc.setAttribute('stroke', ratio < 0.10 ? 'var(--danger)' : ratio < 0.25 ? 'var(--warning)' : 'var(--primary)');
+    }
+  }
+
+  function pauseTimer() {
+    s.timerRunning = !s.timerRunning;
+    const btn = document.getElementById('btn-pause');
+    if (s.timerRunning) {
+      btn.textContent = '⏸ Pause';
+      // Restart interval so tick resumes from correct count
+      clearInterval(s.timerInterval);
+      s.timerInterval = setInterval(tickTimer, 1000);
+    } else {
+      btn.textContent = '▶ Resume';
+      clearInterval(s.timerInterval);
+    }
+  }
+
+  /* ── Accusation screen ──────────────────────────────────────── */
+  function openAccusation() {
+    clearInterval(s.timerInterval);
+    s.timerRunning = false;
+    s.phase = 'accuse';
+    s.accusedIndex = -1;
+    goTo('screen-accuse');
+
+    document.getElementById('btn-confirm-accuse').disabled = true;
+    document.getElementById('accuse-list').innerHTML =
+      s.players.map((p, i) => `
+        <button class="player-btn" onclick="State.selectAccused(${i}, this)"
+                aria-label="Accuse ${esc(p.name)}">
+          <div class="player-avatar sm">${initial(p.name)}</div>
+          <span>${esc(p.name)}</span>
+        </button>`).join('');
+  }
+
+  function selectAccused(idx, btn) {
+    document.querySelectorAll('#accuse-list .player-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    s.accusedIndex = idx;
+    document.getElementById('btn-confirm-accuse').disabled = false;
+  }
+
+  function confirmAccusation() {
+    if (s.accusedIndex < 0) return;
+    if (s.accusedIndex === s.spyIndex) {
+      // Correct — spy is caught, players win
+      endRound({ spyCaught: true });
+    } else {
+      // Wrong accusation — spy wins
+      toast(`${s.players[s.accusedIndex].name} is innocent! Spy wins! 🕵️`);
+      setTimeout(() => endRound({ spyCaught: false }), 1600);
+    }
+  }
+
+  function cancelAccusation() {
+    s.phase = 'timer';
+    goTo('screen-timer');
+    // Resume timer
+    s.timerRunning = true;
+    document.getElementById('btn-pause').textContent = '⏸ Pause';
+    s.timerInterval = setInterval(tickTimer, 1000);
+  }
+
+  function endDiscussionEarly() {
+    clearInterval(s.timerInterval);
+    s.timerRunning = false;
+    endRound({ spyCaught: false });
+  }
+
+  /* ── Round end & scoring ────────────────────────────────────── */
+  /**
+   * Central outcome calculator — two cases only:
+   *   spyCaught = true  → players win: every non-spy +1 pt
+   *   spyCaught = false → spy wins:    spy +2 pts
+   */
+  function endRound({ spyCaught }) {
+    clearInterval(s.timerInterval);
+    s.timerRunning = false;
+    s.phase = 'outcome';
+
+    const deltas = new Array(s.playerCount).fill(0);
+
+    if (spyCaught) {
+      // Players win — each non-spy earns 1 point
+      for (let i = 0; i < s.playerCount; i++) {
+        if (i !== s.spyIndex) deltas[i] = 1;
+      }
+    } else {
+      // Spy wins — spy earns 2 points
+      deltas[s.spyIndex] = 2;
+    }
+
+    // Apply deltas (floor at 0)
+    s.players.forEach((p, i) => {
+      p.score = Math.max(0, p.score + deltas[i]);
+    });
+
+    persist();
+    renderOutcome({ spyCaught, deltas });
+    goTo('screen-outcome');
+  }
+
+  /** Builds and renders the outcome screen */
+  function renderOutcome({ spyCaught, deltas }) {
+    const emoji    = spyCaught ? '🏆' : '🕵️';
+    const title    = spyCaught ? 'Players Win!' : 'Spy Wins!';
+    const badgeHtml = spyCaught
+      ? `<span class="result-badge badge-spy-lose">✅ The spy was caught!</span>`
+      : `<span class="result-badge badge-spy-win">🕵️ The spy got away!</span>`;
+
+    document.getElementById('outcome-emoji').textContent = emoji;
+    document.getElementById('outcome-h').textContent     = title;
+    document.getElementById('outcome-badge').innerHTML   = badgeHtml;
+
+    // Location reveal (safe to show — round is over)
+    document.getElementById('outcome-loc-emoji').textContent = s.location.emoji;
+    document.getElementById('outcome-loc-name').textContent  = s.location.name;
+    document.getElementById('outcome-spy-label').textContent =
+      `Spy: ${s.players[s.spyIndex].name}`;
+
+    // Points list
+    document.getElementById('outcome-points').innerHTML =
+      s.players.map((p, i) => {
+        const d     = deltas[i];
+        const isSpy = i === s.spyIndex;
+        const dStr  = d > 0 ? `+${d}` : '0';
+        const dCls  = d > 0 ? 'pos' : 'zero';
+        const rowCls = isSpy ? 'points-row is-spy' : d > 0 ? 'points-row gained' : 'points-row';
+        return `
+          <div class="${rowCls}">
+            <div class="flex items-center gap-3">
+              <div class="player-avatar sm">${initial(p.name)}</div>
+              <div>
+                <div style="font-weight:600">${esc(p.name)}</div>
+                <div class="text-xs text-muted">${isSpy ? '🕵️ The Spy · ' : ''}Total: ${p.score} pts</div>
+              </div>
+            </div>
+            <div class="delta ${dCls}">${dStr} pt${d !== 1 ? 's' : ''}</div>
+          </div>`;
+      }).join('');
+  }
+
+  /* ── Scoreboard screen ──────────────────────────────────────── */
+  function showScoreboard() {
+    document.getElementById('sb-round-label').textContent =
+      s.roundNumber > 0 ? `After Round ${s.roundNumber}` : '';
+
+    const sorted = [...s.players]
+      .map((p, i) => ({ ...p, orig: i }))
+      .sort((a, b) => b.score - a.score);
+
+    const MEDALS = ['🥇','🥈','🥉'];
+    document.getElementById('scoreboard-list').innerHTML =
+      sorted.length === 0
+        ? `<p class="text-muted text-center mt-6">No rounds played yet.</p>`
+        : sorted.map((p, rank) => {
+            const med = rank < 3 ? MEDALS[rank] : `#${rank + 1}`;
+            return `
+              <div class="scoreboard-row ${rank === 0 ? 'top' : ''}">
+                <div class="medal">${med}</div>
+                <div class="player-avatar sm">${initial(p.name)}</div>
+                <span style="font-weight:600;flex:1">${esc(p.name)}</span>
+                <div class="scoreboard-score">${p.score}<span> pts</span></div>
+              </div>`;
+          }).join('');
+
+    goTo('screen-scoreboard');
+  }
+
+  /* ── Navigation helpers ─────────────────────────────────────── */
+  /**
+   * Starts a new round with the same players (keeps scores),
+   * re-randomises spy and location.
+   */
+  function newRound() {
+    if (s.players.length === 0) { backToSetup(); return; }
+    s.roundNumber++;
+    assignRoles();
+    s.revealIndex  = 0;
+    s.cardVisible  = false;
+    s.accusedIndex = -1;
+    s.phase        = 'reveal';
+    clearInterval(s.timerInterval);
+    persist();
+    goTo('screen-reveal');
+    renderReveal();
+  }
+
+  /** Returns to setup; scores are preserved until player set changes */
+  function backToSetup() {
+    clearInterval(s.timerInterval);
+    s.timerRunning = false;
+    s.phase = 'setup';
+    goTo('screen-setup');
+    renderSetup();
+  }
+
+  /* ── Init ────────────────────────────────────────────────────── */
+  /**
+   * Entry point: hydrates state from localStorage, renders setup,
+   * and attaches all non-inline event listeners.
+   */
+  function init() {
+    hydrate();
+    renderSetup();
+
+    // ── Setup screen buttons ──
+    document.getElementById('player-count-slider')
+      .addEventListener('input', e => onPlayerCountChange(e.target.value));
+    document.getElementById('timer-slider')
+      .addEventListener('input', e => onTimerChange(e.target.value));
+    document.getElementById('btn-start')
+      .addEventListener('click', startGame);
+    document.getElementById('btn-scoreboard-from-setup')
+      .addEventListener('click', showScoreboard);
+
+    // ── Reveal screen ──
+    document.getElementById('reveal-action-btn')
+      .addEventListener('click', handleReveal);
+
+    // ── Timer screen ──
+    document.getElementById('btn-pause')
+      .addEventListener('click', pauseTimer);
+    document.getElementById('btn-accuse')
+      .addEventListener('click', openAccusation);
+    document.getElementById('btn-end-disc')
+      .addEventListener('click', endDiscussionEarly);
+
+    // ── Accusation screen ──
+    document.getElementById('btn-confirm-accuse')
+      .addEventListener('click', confirmAccusation);
+    document.getElementById('btn-cancel-accuse')
+      .addEventListener('click', cancelAccusation);
+
+    // ── Outcome screen ──
+    document.getElementById('btn-new-round-outcome')
+      .addEventListener('click', newRound);
+    document.getElementById('btn-scoreboard-from-outcome')
+      .addEventListener('click', showScoreboard);
+
+    // ── Scoreboard screen ──
+    document.getElementById('btn-new-round-sb')
+      .addEventListener('click', newRound);
+    document.getElementById('btn-new-game-sb')
+      .addEventListener('click', backToSetup);
+
+    // ── Keyboard: Space / Enter triggers reveal action ──
+    document.addEventListener('keydown', e => {
+      const active = document.querySelector('.screen.active');
+      if (!active) return;
+
+      if (active.id === 'screen-reveal' &&
+          (e.code === 'Space' || e.code === 'Enter')) {
+        e.preventDefault();
+        handleReveal();
+      }
+    });
+
+    // ── Warn on accidental page unload during active game ──
+    window.addEventListener('beforeunload', e => {
+      if (s.phase !== 'setup' && s.phase !== 'scoreboard') {
+        e.preventDefault();
+        e.returnValue = 'A game is in progress. Are you sure you want to leave?';
+      }
+    });
+  }
+
+  /* ── Public API (referenced from HTML & init) ─────────────────── */
+  return {
+    init,
+    // Setup
+    togglePack,
+    setName,
+    // Accusation
+    selectAccused,
+  };
+})();
+
+// Bootstrap
+State.init();
+</script>
+</body>
+</html>
